@@ -18,10 +18,19 @@ GraphViewer = function(container, xmlNode, graphConfig)
 mxUtils.extend(GraphViewer, mxEventSource);
 
 /**
+ * The draw.io server of the bundle if its script URL ends in #base, else null
+ * (DRAWIO_VIEWER_BASE of js/diagramly/ViewerPrelude.js, which the app bundles
+ * do not have). Edit and the lightbox open there instead of app.diagrams.net
+ * and viewer.diagrams.net.
+ */
+GraphViewer.base = (typeof window.DRAWIO_VIEWER_BASE === 'string' &&
+	window.DRAWIO_VIEWER_BASE != '') ? window.DRAWIO_VIEWER_BASE : null;
+
+/**
  * Redirects editing to absolue URLs.
  */
-GraphViewer.prototype.editBlankUrl = (urlParams['dev'] == '1') ? 
-	'https://test.draw.io/' : 'https://app.diagrams.net/';
+GraphViewer.prototype.editBlankUrl = (urlParams['dev'] == '1') ? 'https://test.draw.io/' :
+	((GraphViewer.base != null) ? GraphViewer.base + '/' : 'https://app.diagrams.net/');
 
 /**
  * Base URL for relative images.
@@ -243,6 +252,10 @@ GraphViewer.prototype.init = function(container, xmlNode, graphConfig)
 				}
 
 				this.graph.enableFlowAnimation = true;
+
+				// SVG images follow the dark mode of the viewer also where the
+				// browser does not pass it into them (repainted in darkModeChanged)
+				this.graph.writeColorSchemeToSvgImages = true;
 				this.installDarkModeListener();
 				
 				if (this.responsive && this.graph.dialect == mxConstants.DIALECT_SVG)
@@ -1076,6 +1089,13 @@ GraphViewer.prototype.darkModeChanged = function()
 		}
 
 		container.style.colorScheme = (dark) ? 'dark' : 'light';
+
+		// SVG images that get the scheme written into them (checked, as
+		// GraphViewer.js may run over a viewer bundle built before it)
+		if (this.graph.updateSvgImageColorSchemes != null)
+		{
+			this.graph.updateSvgImageColorSchemes();
+		}
 	}
 };
 
@@ -1331,7 +1351,8 @@ GraphViewer.prototype.addSizeHandler = function()
 	
 	var updateOverflow = mxUtils.bind(this, function()
 	{
-		if (!updatingOverflow)
+		// The resize observer can fire after the graph was destroyed
+		if (!updatingOverflow && this.graph.container != null)
 		{
 			updatingOverflow = true;
 			var tmp = this.graph.getGraphBounds();
@@ -1493,7 +1514,8 @@ GraphViewer.prototype.addSizeHandler = function()
 			// frame and a fit does not repaint the cells in model coordinates
 			var doResize = mxUtils.bind(this, function()
 			{
-				if (!this.handlingResize)
+				// The resize observer can fire after the graph was destroyed
+				if (!this.handlingResize && this.graph.container != null)
 				{
 					this.fitGraph();
 				}
@@ -1939,7 +1961,7 @@ GraphViewer.prototype.addToolbar = function()
 			}
 			
 			toolbar.style.display = 'flex';
-			mxUtils.setOpacity(toolbar, opacity || 30);
+			mxUtils.setOpacity(toolbar, opacity || 30);
 		});
 		
 		mxEvent.addListener(this.graph.container, (mxClient.IS_POINTER) ? 'pointermove' : 'mousemove', mxUtils.bind(this, function(evt)
@@ -2050,7 +2072,7 @@ GraphViewer.prototype.addToolbar = function()
 			var prevButton = addButton(mxUtils.bind(this, function()
 			{
 				this.selectPage(this.currentPage - 1);
-			}), Editor.chevronLeftImage, mxResources.get('previousPage') || 'Previous Page');
+			}), Editor.chevronLeftImage, mxResources.get('previousPage') || 'Previous page');
 
 			prevButton.style.borderRightStyle = 'none';
 			prevButton.style.paddingLeft = '0px';
@@ -2060,7 +2082,7 @@ GraphViewer.prototype.addToolbar = function()
 			var nextButton = addButton(mxUtils.bind(this, function()
 			{
 				this.selectPage(this.currentPage + 1);
-			}), Editor.chevronRightImage, mxResources.get('nextPage') || 'Next Page');
+			}), Editor.chevronRightImage, mxResources.get('nextPage') || 'Next page');
 			
 			nextButton.style.paddingLeft = '0px';
 			nextButton.style.paddingRight = '0px';
@@ -2085,12 +2107,12 @@ GraphViewer.prototype.addToolbar = function()
 				addButton(mxUtils.bind(this, function()
 				{
 					this.graph.zoomOut();
-				}), Editor.zoomOutImage, mxResources.get('zoomOut') || 'Zoom Out');
+				}), Editor.zoomOutImage, mxResources.get('zoomOut') || 'Zoom out');
 
 				addButton(mxUtils.bind(this, function()
 				{
 					this.graph.zoomIn();
-				}), Editor.zoomInImage, mxResources.get('zoomIn') || 'Zoom In');
+				}), Editor.zoomInImage, mxResources.get('zoomIn') || 'Zoom in');
 
 				addButton(mxUtils.bind(this, function()
 				{
@@ -2607,7 +2629,16 @@ GraphViewer.prototype.addClickHandler = function(graph, ui)
  */
 GraphViewer.prototype.showLightbox = function(editable, closable, target)
 {
-	if (this.graphConfig.lightbox == 'open' || window.self !== window.top)
+	// The new viewer opens the new Lightbox in a window, as the in-page
+	// lightbox has the previous look (LightboxModern.js is not in the bundles
+	// of the viewer, see ViewerModern.js), but only if the site sets its own
+	// lightbox URL: with the default host the diagram would go to
+	// viewer.diagrams.net (and offline installs get no window), so the
+	// in-page lightbox stays
+	if (this.graphConfig.lightbox == 'open' || window.self !== window.top ||
+		(this.viewerUi == 'modern' && typeof window.DRAWIO_LIGHTBOX_URL === 'string' &&
+		window.DRAWIO_LIGHTBOX_URL != '' &&
+		window.DRAWIO_LIGHTBOX_URL != 'https://viewer.diagrams.net'))
 	{
 		if (this.lightboxWindow != null && !this.lightboxWindow.closed)
 		{
@@ -2675,6 +2706,12 @@ GraphViewer.prototype.showLightbox = function(editable, closable, target)
 				param.page = this.currentPage;
 			}
 
+			// The lightbox of the new viewer has the new look (see ViewerModern.js)
+			if (this.viewerUi == 'modern')
+			{
+				param['viewer-ui'] = 'modern';
+			}
+
 			if (typeof window.postMessage !== 'undefined' && (document.documentMode == null || document.documentMode >= 10))
 			{	
 				if (this.lightboxWindow == null)
@@ -2698,9 +2735,23 @@ GraphViewer.prototype.showLightbox = function(editable, closable, target)
 			{
 				param.dev = '1';
 			}
-			
+
+			var host = EditorUi.lightboxHost;
+
+			// A bundle with #base opens the lightbox on its server unless the page
+			// set its own lightbox URL. It is not in DRAWIO_LIGHTBOX_URL, which
+			// turns the full screen of the new viewer into a window (above), and
+			// needs lightbox=1: only viewer.diagrams.net opens #P in the lightbox
+			// by its name, the root of another server opens the editor
+			if (urlParams['dev'] != '1' && GraphViewer.base != null &&
+				host == 'https://viewer.diagrams.net')
+			{
+				host = GraphViewer.base;
+				param.lightbox = 1;
+			}
+
 		    this.lightboxWindow = window.open(((urlParams['dev'] != '1') ?
-		    	EditorUi.lightboxHost : 'https://test.draw.io') +
+		    	host : 'https://test.draw.io') +
 		    	'/#P' + encodeURIComponent(JSON.stringify(param)));
 		}
 	}
@@ -3382,7 +3433,10 @@ GraphViewer.getLazySize = function(config)
 				border = (isFinite(border) && border >= 0) ? Math.max(1, border) : 8;
 				var width = Math.ceil(bounds.width * zoom + 2 * border);
 				var height = Math.ceil(bounds.height * zoom + 2 * border);
-				var tb = (config.toolbar != null) ? GraphViewer.prototype.toolbarHeight : 0;
+				// The bar of the new look floats in the diagram (ViewerModern.js,
+				// not in all bundles) and adds no margin
+				var tb = (config.toolbar != null && (typeof GraphViewer.getViewerUi !== 'function' ||
+					GraphViewer.getViewerUi(config) != 'modern')) ? GraphViewer.prototype.toolbarHeight : 0;
 				var pos = config['toolbar-position'];
 
 				if (width > 0 && height > 0 && width < 1e5 && height < 1e5)

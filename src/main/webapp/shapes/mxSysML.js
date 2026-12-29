@@ -135,7 +135,7 @@ mxShapeSysMLPackage.prototype.cst = {
 };
 
 mxShapeSysMLPackage.prototype.customProperties = [
-	{name: 'labelX', dispName: 'Header Width', type: 'float', min:0, defVal:90} 
+	{name: 'labelX', dispName: 'Header width', type: 'float', min:0, defVal:90} 
 ];
 
 mxShapeSysMLPackage.prototype.getConstraints = function(style, w, h)
@@ -243,7 +243,7 @@ mxShapeSysMLPackage2.prototype.cst = {
 };
 
 mxShapeSysMLPackage2.prototype.customProperties = [
-	{name: 'labelX', dispName: 'Header Width', type: 'float', min:0, defVal:90} 
+	{name: 'labelX', dispName: 'Header width', type: 'float', min:0, defVal:90} 
 ];
 
 /**
@@ -479,10 +479,10 @@ mxShapeSysMLPortTwo.prototype.getConstraints = function(style, w, h)
 	constr.push(new mxConnectionConstraint(new mxPoint(0.25, 0), false));
 	constr.push(new mxConnectionConstraint(new mxPoint(0.5, 0), false));
 	constr.push(new mxConnectionConstraint(new mxPoint(0.75, 0), false));
-	constr.push(new mxConnectionConstraint(new mxPoint(0.95, 0), false));
-	constr.push(new mxConnectionConstraint(new mxPoint(0.95, 0.25), false));
-	constr.push(new mxConnectionConstraint(new mxPoint(0.95, 0.75), false));
-	constr.push(new mxConnectionConstraint(new mxPoint(0.95, 1), false));
+	constr.push(new mxConnectionConstraint(new mxPoint(0.85, 0), false));
+	constr.push(new mxConnectionConstraint(new mxPoint(0.85, 0.25), false));
+	constr.push(new mxConnectionConstraint(new mxPoint(0.85, 0.75), false));
+	constr.push(new mxConnectionConstraint(new mxPoint(0.85, 1), false));
 	constr.push(new mxConnectionConstraint(new mxPoint(0.75, 1), false));
 	constr.push(new mxConnectionConstraint(new mxPoint(0.5, 1), false));
 	constr.push(new mxConnectionConstraint(new mxPoint(0.25, 1), false));
@@ -612,7 +612,7 @@ mxCellRenderer.registerShape(mxShapeSysMLPortFour.prototype.cst.PORT4, mxShapeSy
 
 mxShapeSysMLPortFour.prototype.constraints = [
                                                    new mxConnectionConstraint(new mxPoint(0.5, 0), true),
-                                                   new mxConnectionConstraint(new mxPoint(0, 0.5), true),
+                                                   new mxConnectionConstraint(new mxPoint(0.05, 0.5), false),
                                                    new mxConnectionConstraint(new mxPoint(0.5, 1), true),
                                                    new mxConnectionConstraint(new mxPoint(1, 0.5), true)
                                                    ];
@@ -644,14 +644,14 @@ mxShapeSysMLItemFlow.prototype.cst = {
 };
 
 mxShapeSysMLItemFlow.prototype.customProperties = [
-	{name: 'flowDir', dispName: 'Flow Direction', type: 'enum',
+	{name: 'flowDir', dispName: 'Flow direction', type: 'enum',
 		enumList:[
 			{val:'n', dispName:'North'},
 			{val:'s', dispName:'South'},
 			{val:'e', dispName:'East'},
 			{val:'w', dispName:'West'}
 		]},
-		{name: 'flowType', dispName: 'Flow Type', type: 'enum',
+		{name: 'flowType', dispName: 'Flow type', type: 'enum',
 			enumList:[
 				{val:'in', dispName:'In'},
 				{val:'out', dispName:'Out'}
@@ -3125,9 +3125,13 @@ mxShapeSysMLUseCaseExtensionPoints.prototype.background = function(c, x, y, w, h
 
 mxShapeSysMLUseCaseExtensionPoints.prototype.foreground = function(c, x, y, w, h)
 {
+	// The line at 35 % of the height ends on the ellipse: there (y - h / 2) / (h / 2) is -0.3, so it
+	// spans w / 2 +- w / 2 * sqrt(1 - 0.09) (it ran from 2 % to 98 % of the width and stuck out a little)
+	var dx = w * 0.5 * Math.sqrt(1 - 0.3 * 0.3);
+
 	c.begin();
-	c.moveTo(w * 0.02, h * 0.35);
-	c.lineTo(w * 0.98, h * 0.35);
+	c.moveTo(w * 0.5 - dx, h * 0.35);
+	c.lineTo(w * 0.5 + dx, h * 0.35);
 	c.stroke();
 };
 
@@ -3174,15 +3178,15 @@ mxShapeSysMLPort.prototype.cst = {
 };
 
 mxShapeSysMLPort.prototype.customProperties = [
-	{name: 'sysMLPortType', dispName: 'Port Type', type: 'enum',
+	{name: 'sysMLPortType', dispName: 'Port type', type: 'enum',
 		enumList:[
 			{val:'empty', dispName:'Empty'},
-			{val:'flowN', dispName:'Flow Up'},
-			{val:'flowE', dispName:'Flow Right'},
-			{val:'flowS', dispName:'Flow Down'},
-			{val:'flowW', dispName:'Flow Left'},
-			{val:'doubleH', dispName:'Double Horizontal'},
-			{val:'doubleV', dispName:'Double Vertical'}
+			{val:'flowN', dispName:'Flow up'},
+			{val:'flowE', dispName:'Flow right'},
+			{val:'flowS', dispName:'Flow down'},
+			{val:'flowW', dispName:'Flow left'},
+			{val:'doubleH', dispName:'Double horizontal'},
+			{val:'doubleV', dispName:'Double vertical'}
 		]}
 ];
 

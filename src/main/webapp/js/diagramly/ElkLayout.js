@@ -87,6 +87,19 @@ ElkLayoutBindings.run = function(editorUi, algorithm, options, runOptions, done)
 	var layout = new ElkLayout(graph, algorithm, options, layoutOptions);
 	var spinner = editorUi.spinner;
 
+	// The connectors of flows and trees start and end on the sides of the
+	// direction (see Graph.addDirectionSides, jgraph/drawio-desktop#2620),
+	// except with Keep style, which leaves them as they are. Checks the
+	// function as this file can be newer than app.min.js after a release.
+	var directionSides = (algorithm == 'layered' || algorithm == 'mrtree') &&
+		typeof Graph.addDirectionSides === 'function' &&
+		(runOptions == null || runOptions.edgeStyleMode !== 'keep');
+
+	if (directionSides)
+	{
+		Graph.addDirectionSides(layout, (options != null) ? options['elk.direction'] : null);
+	}
+
 	// Records the run for Arrange > Layout > Run Last Layout as a
 	// custom-layout entry, so a re-run replays the same options through
 	// the shared layout-spec pipeline (see EditorUi.executeLayoutSpec).
@@ -94,14 +107,24 @@ ElkLayoutBindings.run = function(editorUi, algorithm, options, runOptions, done)
 
 	if (specName != null)
 	{
-		editorUi.lastLayoutSpec = [{layout: specName,
-			config: Graph.elkOptionsToConfig(options, runOptions)}];
+		var config = Graph.elkOptionsToConfig(options, runOptions);
+
+		if (directionSides)
+		{
+			config.directionSides = true;
+		}
+
+		editorUi.lastLayoutSpec = [{layout: specName, config: config}];
 
 		// Selected layout containers take the run as their new childLayout
 		// instead of a one-shot layout — the style write re-runs the layout
 		// (setContainerChildLayout strips the dialog's selection-as-root ids
-		// and pins the container defaults).
-		if (editorUi.applyLayoutToSelectedContainers(editorUi.lastLayoutSpec))
+		// and pins the container defaults, and directionSides, which drops
+		// the connection points once, on the click, see
+		// EditorUi.createContainerOneShots in LayoutPicker.js).
+		if (editorUi.applyLayoutToSelectedContainers(editorUi.lastLayoutSpec,
+			(directionSides && typeof editorUi.createContainerOneShots === 'function') ?
+			editorUi.createContainerOneShots(editorUi.lastLayoutSpec) : null))
 		{
 			if (done != null)
 			{
@@ -820,6 +843,14 @@ ElkLayoutBindings.runWithDialog = function(editorUi, algorithm, baseOptions, dia
 		});
 		resetBtn.className = 'geBtn';
 	}
+
+	// The controls of the dialog (see SimpleLayouts.js)
+	div.layoutControls = {algorithm: algorithm, title: hd, fields: fields, inputs: inputs,
+		methodSelect: (methodSelect != null) ? methodSelect : null,
+		connectorSelect: connectorSelect, edgeStyleSelect: edgeStyleSelect,
+		cornersSelect: cornersSelect, resizeCb: resizeCb, preserveOriginCb: preserveOriginCb,
+		sharedStemsCb: sharedStemsCb, rootCb: rootCb, resetBtn: resetBtn,
+		edit: edit, onApply: onApply, onCancel: onCancel};
 
 	var dlg = new CustomDialog(editorUi, div, applyFn, onCancel || null,
 		mxResources.get('apply'), ElkLayout.HELP_URL +

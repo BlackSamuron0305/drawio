@@ -65,6 +65,7 @@ var ColorPicker = function()
 
 	var currentHsv = [0, 0, 1];
 	var currentAlpha = 1;
+	var padWidth = 180;
 	
 	function hsv2rgb(h, s, v)
 	{
@@ -147,7 +148,7 @@ var ColorPicker = function()
 
 	var update = mxUtils.bind(this, function(quiet)
 	{
-		var x = Math.round((currentHsv[0] / 6) * 180);
+		var x = Math.round((currentHsv[0] / 6) * padWidth);
 		var y = Math.round((1 - currentHsv[1]) * 100);
 
 		cross.style.left = (x - 8) + 'px';
@@ -213,7 +214,7 @@ var ColorPicker = function()
 			cross.style.left = (x - 8) + 'px';
 			cross.style.top = (y - 8) + 'px';
 
-			var temp = fromHSV(x * (6 / 180), 1 - y / 100);
+			var temp = fromHSV(x * (6 / padWidth), 1 - y / 100);
 
 			this.fromString('#' +
 				('0' + Math.floor(temp[0] * 255).toString(16)).slice(-2) +
@@ -301,6 +302,22 @@ var ColorPicker = function()
 		currentHsv[2] = hsv[2];
 		currentAlpha = rgb.a;
 		update(quiet);
+	};
+
+	/**
+	 * Sets the width of the pad (181 by default) and of the picker with the
+	 * slider after it, eg. to fill the width of a dialog. The image of the
+	 * pad is stretched to the width.
+	 */
+	this.setPadWidth = function(width)
+	{
+		width = Math.max(2, Math.round(width));
+		padWidth = width - 1;
+		colorPanel.style.width = width + 'px';
+		colorPanel.style.backgroundSize = '100% 100%';
+		sliderBox.style.left = (width + 12 + x0) + 'px';
+		div.style.width = (width + 49) + 'px';
+		update(true);
 	};
 
 	this.fromString('#ffffff');
@@ -932,6 +949,19 @@ var ColorDialog = function(editorUi, color, apply, cancelFn, defaultColor, defau
 	// Debounced apply for live mode (picker drag)
 	var liveApplyTimer = null;
 
+	function runLiveApply()
+	{
+		liveApplyTimer = null;
+		var result = buildFinalColor();
+
+		if (result.valid)
+		{
+			addCurrentToRecent();
+			applyFunction(result.color);
+			refreshRecentColors();
+		}
+	};
+
 	function doLiveApply(delay)
 	{
 		if (liveApply)
@@ -941,18 +971,29 @@ var ColorDialog = function(editorUi, color, apply, cancelFn, defaultColor, defau
 				clearTimeout(liveApplyTimer);
 			}
 
-			liveApplyTimer = setTimeout(function()
-			{
-				liveApplyTimer = null;
-				var result = buildFinalColor();
+			liveApplyTimer = setTimeout(runLiveApply, delay || 0);
+		}
+	};
 
-				if (result.valid)
-				{
-					addCurrentToRecent();
-					applyFunction(result.color);
-					refreshRecentColors();
-				}
-			}, delay || 0);
+	/**
+	 * Applies the color of a live apply that is still pending now, or drops it
+	 * if cancel is true: the window that reuses the dialog calls it before
+	 * it applies to another color or closes, and drops it where its colors
+	 * apply to nothing (see ColorWindow), so that the timer neither applies
+	 * to the next color nor adds a recent color while the window is disabled
+	 * (Codex's review of #1668).
+	 */
+	this.endLiveApply = function(cancel)
+	{
+		if (liveApplyTimer != null)
+		{
+			clearTimeout(liveApplyTimer);
+			liveApplyTimer = null;
+
+			if (!cancel)
+			{
+				runLiveApply();
+			}
 		}
 	};
 
@@ -1122,7 +1163,7 @@ var ColorDialog = function(editorUi, color, apply, cancelFn, defaultColor, defau
 							}
 						}
 
-						var name = this.colorNames[String(clr).toUpperCase()];
+						var name = this.getColorName(clr);
 
 						if (name != null)
 						{
@@ -1384,7 +1425,7 @@ var ColorDialog = function(editorUi, color, apply, cancelFn, defaultColor, defau
 		}
 	});
 
-	dropperBtn.setAttribute('title', mxResources.get('colorPicker', null, 'Color Picker'));
+	dropperBtn.setAttribute('title', mxResources.get('colorPicker', null, 'Color picker'));
 	dropperBtn.style.cursor = 'pointer';
 
 	var dropper = document.createElement('img');
@@ -1417,14 +1458,16 @@ var ColorDialog = function(editorUi, color, apply, cancelFn, defaultColor, defau
 
 	function refreshRecentColors()
 	{
-		if (recentTable != null && recentTable.parentNode != null)
-		{
-			recentTable.parentNode.removeChild(recentTable);
-		}
-
+		var prev = recentTable;
 		recentTable = createRecentColorTable();
 
-		if (center.firstChild != recentTable)
+		// The new table takes the place of the previous one (layouts that
+		// rearrange the dialog may have moved it, see ColorDialog.controls)
+		if (prev != null && prev.parentNode != null)
+		{
+			prev.parentNode.replaceChild(recentTable, prev);
+		}
+		else if (center.firstChild != recentTable)
 		{
 			center.insertBefore(recentTable, center.firstChild);
 		}
@@ -1596,6 +1639,17 @@ var ColorDialog = function(editorUi, color, apply, cancelFn, defaultColor, defau
 
 	this.picker = picker;
 	this.colorInput = input;
+
+	// The parts of the dialog for layouts that rearrange them (see
+	// SimpleColor.js); recent returns the table of the recent colors, which
+	// is replaced when they change
+	this.controls = {picker: picker.div, wrapper: wrapper, inputDiv: inputDiv, input: input,
+		advanced: advancedDiv, dark: darkColorDiv, center: center, inherit: inheritBtn,
+		buttons: buttons, apply: applyBtn, cancel: cancelBtn, dropper: dropperBtn,
+		defaultBtn: defaultBtn, liveApply: liveApply, recent: function()
+		{
+			return recentTable;
+		}};
 
 	function keyPressed(e)
 	{
@@ -1846,6 +1900,12 @@ var ColorDialog = function(editorUi, color, apply, cancelFn, defaultColor, defau
 			self.resizeFn();
 		}
 	};
+
+	// The application may lay out the dialog (decorateColorDialog)
+	if (editorUi != null && typeof editorUi.decorateColorDialog === 'function')
+	{
+		editorUi.decorateColorDialog(this);
+	}
 };
 
 /**
@@ -1857,6 +1917,15 @@ ColorDialog.prototype.presetColors = ['E6D0DE', 'CDA2BE', 'B5739D', 'E1D5E7', 'C
  * Creates function to apply value
  */
 ColorDialog.prototype.colorNames = {};
+
+/**
+ * Returns the name of the given color of the swatches (their tooltip), or
+ * null if it has no name.
+ */
+ColorDialog.prototype.getColorName = function(clr)
+{
+	return this.colorNames[String(clr).toUpperCase()];
+};
 
 /**
  * Creates function to apply value
@@ -2024,6 +2093,25 @@ var ColorWindow = function(editorUi, x, y, w)
 		this.fitHeight();
 	}));
 
+	// Returns the focus to the control that opened the window with the
+	// keyboard (see EditorUi.pickColor) or to the diagram if it was removed,
+	// if the focus was in the window
+	this.returnFocus = null;
+
+	this.window.addListener(mxEvent.HIDE, mxUtils.bind(this, function()
+	{
+		var elt = this.returnFocus;
+		var active = document.activeElement;
+		this.returnFocus = null;
+
+		if (elt != null && (active == null || active == document.body ||
+			mxUtils.isAncestorNode(this.window.div, active)) &&
+			!editorUi.restoreFocus(elt) && graph.container != null)
+		{
+			graph.container.focus();
+		}
+	}));
+
 	// State for auto-refresh
 	this.getColorFn = null;
 	this.currentDefaultColor = null;
@@ -2035,8 +2123,51 @@ var ColorWindow = function(editorUi, x, y, w)
 	// Text selection of the in-place editor that colors are applied to
 	this.selState = null;
 
+	// The reason why the colors apply to nothing (see setDisabledReasonFn)
+	this.disabledReasonFn = null;
+	this.disabledReason = null;
+	this.owner = null;
+
+	// The controls of a disabled window take no input: pointers are off in
+	// the CSS (geColorWindowDisabled), and keys other than Tab, Escape (which
+	// closes the window) and the shortcuts with Ctrl or Cmd (undo and redo,
+	// see below) are stopped in the capture phase, so that Enter applies and
+	// closes nothing and a field takes no typing
+	var stopDisabled = mxUtils.bind(this, function(evt)
+	{
+		if (this.disabledReason != null && (evt.type != 'keydown' &&
+			evt.type != 'keypress' || (evt.key != 'Tab' && evt.key != 'Escape' &&
+			!evt.ctrlKey && !evt.metaKey)))
+		{
+			mxEvent.consume(evt);
+		}
+	});
+
+	var stopEvents = ['keydown', 'keypress', 'mousedown', 'pointerdown',
+		'click', 'dblclick'];
+
+	for (var i = 0; i < stopEvents.length; i++)
+	{
+		container.addEventListener(stopEvents[i], stopDisabled, true);
+	}
+
+	this.window.addListener(mxEvent.HIDE, mxUtils.bind(this, function()
+	{
+		// A color of the window that is still pending applies to the
+		// cells of its opener before they are reset (see endLiveApply)
+		this.colorDialog.endLiveApply();
+		this.owner = null;
+		this.disabledReasonFn = null;
+		this.setDisabledReason(null);
+	}));
+
 	var refreshColor = mxUtils.bind(this, function()
 	{
+		if (this.window.isVisible())
+		{
+			this.updateDisabled();
+		}
+
 		if (this.window.isVisible() && this.getColorFn != null &&
 			!this.applying)
 		{
@@ -2049,6 +2180,12 @@ var ColorWindow = function(editorUi, x, y, w)
 				this.colorDialog.setColor(color, this.currentDefaultColor,
 					this.getDefaultColorValue(), this.currentSingleColorMode,
 					this.currentAllowInherit);
+
+				// Controls that the dialog built again are disabled too
+				if (this.disabledReason != null)
+				{
+					this.updateDisabledControls();
+				}
 			}
 		}
 	});
@@ -2153,19 +2290,159 @@ ColorWindow.prototype.getDefaultColorValue = function()
 ColorWindow.prototype.update = function(color, applyFn, title,
 	defaultColor, defaultColorValue, singleColorMode, getColorFn, allowInherit)
 {
+	// A color that is still pending applies to the color property of before,
+	// not to the new one (see ColorDialog.endLiveApply)
+	this.colorDialog.endLiveApply();
 	this.getColorFn = getColorFn || null;
 	this.currentDefaultColor = defaultColor;
 	this.currentDefaultColorValue = defaultColorValue;
 	this.currentSingleColorMode = singleColorMode;
 	this.currentAllowInherit = allowInherit;
 
+	// A new color property applies to the cells of its opener, which may
+	// disable the window again (see setDisabledReasonFn)
+	this.owner = null;
+	this.disabledReasonFn = null;
+	this.setDisabledReason(null);
+
 	this.window.setTitle(title);
-	this.colorDialog.setApplyFn(applyFn);
+
+	// Colors apply to nothing while the window is disabled
+	this.colorDialog.setApplyFn(mxUtils.bind(this, function()
+	{
+		if (this.disabledReason == null)
+		{
+			applyFn.apply(null, arguments);
+		}
+	}));
+
 	this.colorDialog.setColor(color, defaultColor, this.getDefaultColorValue(),
 		singleColorMode, allowInherit);
 	this.window.setVisible(true);
 	this.fitHeight();
 	this.colorDialog.init();
+};
+
+/**
+ * Sets the function that returns the reason why the colors of the window
+ * apply to nothing, eg. Nothing selected, or null if they apply, and the
+ * owner of the window (eg. the inline toolbar that opened it). The window
+ * then stays open while it returns a reason, with its controls disabled and
+ * the reason as a hint, and applies to the cells of the opener again once it
+ * returns null; it asks the function when the selection, the diagram or a
+ * style changes. update and closing the window reset both.
+ */
+ColorWindow.prototype.setDisabledReasonFn = function(fn, owner)
+{
+	this.disabledReasonFn = fn;
+	this.owner = owner;
+	this.updateDisabled();
+};
+
+/**
+ * Disables or enables the window for the reason that the function of
+ * setDisabledReasonFn returns.
+ */
+ColorWindow.prototype.updateDisabled = function()
+{
+	this.setDisabledReason((this.disabledReasonFn != null) ?
+		this.disabledReasonFn() : null);
+};
+
+/**
+ * Disables the controls of the window and shows the given reason as a hint
+ * above them, or enables them if the reason is null. Disabled controls stay
+ * where they are and keep the focus (aria-disabled and read-only, not
+ * disabled), the hint is a status that screen readers announce, and the
+ * title with its close button and Escape keep working.
+ */
+ColorWindow.prototype.setDisabledReason = function(reason)
+{
+	reason = (reason != null && reason != '') ? reason : null;
+
+	if (reason != this.disabledReason)
+	{
+		var container = this.colorDialog.container;
+		this.disabledReason = reason;
+
+		// A color that is still pending applies to nothing and is not added
+		// to the recent colors (see ColorDialog.endLiveApply)
+		if (reason != null)
+		{
+			this.colorDialog.endLiveApply(true);
+		}
+
+		if (this.disabledHint == null && reason != null)
+		{
+			this.disabledHint = document.createElement('div');
+			this.disabledHint.className = 'geColorWindowHint';
+			this.disabledHint.setAttribute('role', 'status');
+			container.insertBefore(this.disabledHint, container.firstChild);
+		}
+
+		if (this.disabledHint != null)
+		{
+			this.disabledHint.textContent = (reason != null) ? reason : '';
+			this.disabledHint.style.display = (reason != null) ? '' : 'none';
+		}
+
+		container.classList.toggle('geColorWindowDisabled', reason != null);
+		this.updateDisabledControls();
+
+		if (this.window.isVisible())
+		{
+			this.fitHeight();
+		}
+	}
+};
+
+/**
+ * Marks the controls of the window as disabled while it has a reason (see
+ * setDisabledReason) and restores them otherwise.
+ */
+ColorWindow.prototype.updateDisabledControls = function()
+{
+	var disabled = this.disabledReason != null;
+	var elts = this.colorDialog.container.querySelectorAll('input, button, select, ' +
+		'textarea, a[href], [tabindex], [role="button"], [data-ge-aria-disabled]');
+
+	for (var i = 0; i < elts.length; i++)
+	{
+		var elt = elts[i];
+		var marked = elt.hasAttribute('data-ge-aria-disabled');
+
+		if (disabled && !marked)
+		{
+			elt.setAttribute('data-ge-aria-disabled', elt.getAttribute('aria-disabled') || '');
+			elt.setAttribute('aria-disabled', 'true');
+
+			if (elt.nodeName == 'INPUT' && !elt.readOnly)
+			{
+				elt.setAttribute('data-ge-read-only', '1');
+				elt.readOnly = true;
+			}
+		}
+		else if (!disabled && marked)
+		{
+			var prev = elt.getAttribute('data-ge-aria-disabled');
+			elt.removeAttribute('data-ge-aria-disabled');
+
+			if (prev != '')
+			{
+				elt.setAttribute('aria-disabled', prev);
+			}
+			else
+			{
+				elt.removeAttribute('aria-disabled');
+			}
+
+			if (elt.getAttribute('data-ge-read-only') == '1')
+			{
+				elt.removeAttribute('data-ge-read-only');
+				elt.readOnly = false;
+			}
+		}
+	}
 };
 
 /**
@@ -3012,7 +3289,24 @@ var MarkupDialog = function(editorUi, title, value, fn, cancelFn, helpLink)
 	}
 
 	div.appendChild(buttons);
+
+	// The parts of the dialog for layouts that rearrange them (the Form
+	// template of the app, see installFormLayout)
+	this.controls = {title: hd, toolbar: toolbar, textarea: textarea, wysiwyg: wysiwyg,
+		source: sourceBtn, buttons: buttons, apply: applyBtn};
 	this.container = div;
+
+	/**
+	 * Returns the value of Apply: the sanitized HTML of the formatted text or
+	 * the HTML of the source as typed.
+	 */
+	this.getValue = getValue;
+
+	// Hook for the layout of the dialog in the look of the app
+	if (typeof editorUi.installFormLayout === 'function')
+	{
+		editorUi.installFormLayout(this, 'markup');
+	}
 };
 
 /**
@@ -3730,6 +4024,11 @@ var ExportDialog = function(editorUi)
 
 	container.appendChild(btnRow);
 	this.container = container;
+
+	// Hook for the layout of the dialog in other looks
+	this.controls = {name: nameInput, format: imageFormatSelect, zoom: zoomInput,
+		width: widthInput, height: heightInput, dpi: dpiSelect, customDpi: customDpi,
+		transparent: transparentCheckbox, grid: gridCheckbox, border: borderInput};
 };
 
 /**
@@ -4440,7 +4739,19 @@ var EditDataDialog = function(ui, cell, optionalGraph)
 		}
 	};
 
+	// The parts of the dialog for layouts that rearrange them (the Form
+	// template of the app, see installFormLayout)
+	this.controls = {cells: cells, graph: graph, id: idText, idSection: idSection,
+		propsSection: propsSection, properties: propertiesContainer, addSection: addSection,
+		nameInput: nameInput, addButton: addBtn, optSection: optSection, placeholders: input,
+		buttons: btnRow, exportButton: exportBtn, applyButton: applyBtn};
 	this.container = container;
+
+	// Hook for the layout of the dialog in the look of the app
+	if (typeof ui.installFormLayout === 'function')
+	{
+		ui.installFormLayout(this, 'editData');
+	}
 };
 
 /**
@@ -5481,7 +5792,7 @@ var LayersWindow = function(editorUi, x, y, w, h)
 
 		for (var i = 0; i < layers.length; i++)
 		{
-			if (!model.isVisible(layers[i]))
+			if (!graph.isLayerVisible(layers[i]))
 			{
 				visible = false;
 				break;
@@ -5592,12 +5903,12 @@ var LayersWindow = function(editorUi, x, y, w, h)
 				
 				menu.addItem(mxResources.get('show'), null, mxUtils.bind(this, function()
 				{
-					graph.setCellsVisible(selectedLayers, true);
+					editorUi.setLayersVisible(selectedLayers, true);
 				}), layersSubmenu, null, enabled).setAttribute('title', selectedLayers.length > 0 ?
 						mxResources.get('show') : nothingIsSelected);
 				menu.addItem(mxResources.get('hide'), null, mxUtils.bind(this, function()
 				{
-					graph.setCellsVisible(selectedLayers, false);
+					editorUi.setLayersVisible(selectedLayers, false);
 				}), layersSubmenu, null, enabled).setAttribute('title', selectedLayers.length > 0 ?
 						mxResources.get('hide') : nothingIsSelected);
 
@@ -5999,7 +6310,7 @@ var LayersWindow = function(editorUi, x, y, w, h)
 				evt.preventDefault();
 			});
 
-			var visible = model.isVisible(child);
+			var visible = graph.isLayerVisible(child);
 			var inp = document.createElement('img');
 			inp.className = 'geAdaptiveAsset';
 			inp.style.width = '16px';
@@ -6019,7 +6330,7 @@ var LayersWindow = function(editorUi, x, y, w, h)
 				mxUtils.setOpacity(div, 40);
 			}
 
-			if (!graph.isEnabled())
+			if (!editorUi.isLayerVisibilityEditable())
 			{
 				mxUtils.setOpacity(inp, 50);
 			}
@@ -6028,16 +6339,16 @@ var LayersWindow = function(editorUi, x, y, w, h)
 
 			mxEvent.addListener(inp, 'click', function(evt)
 			{
-				if (graph.isEnabled())
+				if (editorUi.isLayerVisibilityEditable())
 				{
 					if (mxEvent.isShiftDown(evt))
 					{
 						var others = getSelectedLayers(child, true);
-						graph.setCellsVisible(others, !isLayersVisible(others));
+						editorUi.setLayersVisible(others, !isLayersVisible(others));
 					}
 					else
 					{
-						graph.setCellsVisible([child], !visible);
+						editorUi.setLayersVisible([child], !visible);
 					}
 				}
 
@@ -6190,6 +6501,7 @@ var LayersWindow = function(editorUi, x, y, w, h)
 	refresh();
 	model.addListener(mxEvent.CHANGE, refresh);
 	graph.addListener('defaultParentChanged', refresh);
+	graph.addListener('layerViewVisibilityChanged', refresh);
 	editorUi.addListener('lockedChanged', refresh);
 
 	graph.selectionModel.addListener(mxEvent.CHANGE, function()

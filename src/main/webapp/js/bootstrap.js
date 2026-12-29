@@ -17,6 +17,8 @@
  * - savesidebar=1: For developers only (see Sidebar.js)
  * - pages=1: For developers only (see Pages.js)
  * - lic=email: For developers only (see LicenseServlet.java)
+ * - htmlInCanvas=0|1: Image exports use no HTML-in-Canvas (0) or use it for testing (1), experimental (see Editor.experimentalHtmlInCanvasExport)
+ * - fusionReset=new|classic|simple: On the previews of drawio-dev only, after a confirmation, the start of a new user or of a user of Classic or Simple (see below)
  * --
  * - networkshapes=1: For testing network shapes (temporary)
  */
@@ -38,6 +40,9 @@ var urlParams = (function()
     
     return result;
 })();
+
+// The hash as loaded, before a hash of #P replaces it (mxSameOriginEmbedHosts)
+var mxLoadedHash = window.location.hash;
 
 // Forces CDN caches by passing URL parameters via URL hash
 if (window.location.hash != null && window.location.hash.substring(0, 2) == '#P')
@@ -65,6 +70,51 @@ if (window.location.hash != null && window.location.hash.substring(0, 2) == '#P'
     {
         // ignore
     }
+}
+
+// The hosts of the app, whose cookies hold the refresh tokens of the storages
+// (EditorUi.sameOriginEmbedHosts is the same list, test/embed-origin). Their
+// embed mode is for pages of the same origin only: the Connect pages of ac
+// and aj.draw.io, Trello's on www.draw.io, the smoke test of a release on
+// preprod. An export of embed mode fetches the images and fonts of the
+// diagram with the host's cookies, so an embedder of another origin could
+// read any answer of the host out of the exported SVG, such as an access
+// token of /github2 (GHSA-4q7r-4c32-hxqp). This sends those embedders to
+// embed.diagrams.net, whose cookies hold no tokens, with the same path, query
+// and hash. Also with dev=1, and with embed=1 in the parameters of the hash
+// (#P), which never reach the edge. The page goes on loading until the
+// browser leaves it, and the message handlers ignore messages of other
+// origins on these hosts whatever this check saw (EditorUi.
+// isEmbedMessageOrigin): the opener of a popup is the same window after it
+// navigates. Client mode (client=1, the Edit buttons of the lightbox and the
+// viewers on other origins) stays here: it only loads a diagram.
+var mxSameOriginEmbedHosts = ['app.diagrams.net', 'stage.diagrams.net', 'viewer.diagrams.net',
+    'preprod.diagrams.net', 'test.draw.io', 'ac.draw.io', 'aj.draw.io', 'www.draw.io'];
+
+if ((urlParams['embed'] == '1' || urlParams['embedInline'] == '1') &&
+    mxSameOriginEmbedHosts.indexOf(window.location.hostname.replace(/\.$/, '')) >= 0)
+{
+    (function()
+    {
+        // The window whose messages embed mode takes (EditorUi.installMessageHandler)
+        var embedder = window.opener || window.parent;
+        var sameOrigin = embedder == null || embedder === window;
+
+        try
+        {
+            sameOrigin = sameOrigin || embedder.location.origin === window.location.origin;
+        }
+        catch (e)
+        {
+            // Another origin
+        }
+
+        if (!sameOrigin)
+        {
+            window.location.replace('https://embed.diagrams.net' + window.location.pathname +
+                window.location.search + mxLoadedHash);
+        }
+    })();
 }
 
 // Global variable for desktop
@@ -286,6 +336,123 @@ if (isLocalStorage && urlParams['channel'] != null)
         // ignored
     }
 }
+
+// The start of a new user, or of a user of Classic or Simple who never tried
+// Fusion, again on the previews of drawio-dev (drawio-dev.pages.dev and its
+// subdomains, Editor.fusionThemePreviewHosts of FusionTheme.js, whose pattern
+// this must equal), which are offered the theme as app.diagrams.net is, for
+// their tests (the driver, 30 November 2026: "wir brauchen das zum testen"):
+// fusionReset=new removes what marks a user of before
+// (Editor.fusionUserMarks: the settings, the storage choice and the accepted
+// terms); fusionReset=classic and fusionReset=simple keep the settings but
+// store kennedy or simple and remove the notice of the theme (modernNotice)
+// and the count of its offer (fusionOffer). It runs before App.main reads
+// the settings, and the parameter leaves the URL and urlParams, so that
+// a reload is the next start and not another reset. Only the query of the
+// URL counts: a fusionReset in the #P fragment (the URL parameters as JSON
+// above), which stays in the URL on a reload, is ignored, as it would reset
+// every start (Codex's review). Every other host ignores it, and a preview is
+// its own origin, so it changes only the localStorage of that preview. A link
+// that someone else supplies must not change the settings of a visitor, so
+// the reset asks first (a confirm of the browser, as the reset of Preferences
+// asks; Codex's review): Cancel changes nothing, and the parameter leaves the
+// URL either way. The question is in English, as this runs before the
+// resources load and only testers of the previews see it; browsers that
+// block the dialog, as in a frame of another site, return false. A link
+// without dev=1 asks once: preview-dev.js of the previews
+// (etc/build/cf-pages/deploy.sh) redirects it before this file, and Chrome
+// and Firefox run no script of a page after its location.replace, so only
+// the start with dev=1 asks (test fusion-previews).
+(function()
+{
+    try
+    {
+        var value = null;
+        var query = window.location.search.substring(1).split('&');
+
+        for (var i = 0; i < query.length; i++)
+        {
+            if (query[i].substring(0, 12) == 'fusionReset=')
+            {
+                value = query[i].substring(12);
+            }
+        }
+
+        var host = window.location.hostname;
+
+        if (value != null && isLocalStorage && /(^|\.)drawio-dev\.pages\.dev$/.test(host))
+        {
+            var ui = (value == 'classic') ? 'kennedy' : ((value == 'simple') ? 'simple' : null);
+            // Unknown values ask nothing and change nothing
+            var confirmed = (value == 'new' || ui != null) && window.confirm((value == 'new') ?
+                'Reset ' + host + ' to the start of a new user?\n\nThis removes the settings, ' +
+                'the storage choice and the accepted terms of this preview.' :
+                'Reset ' + host + ' to the start of a user of ' + ((value == 'classic') ?
+                'Classic' : 'Simple') + ' who never tried Fusion?\n\nThis sets the theme and ' +
+                'removes the hints of Fusion. The other settings stay.');
+
+            if (confirmed && value == 'new')
+            {
+                localStorage.removeItem('.drawio-config');
+                localStorage.removeItem('.mode');
+                localStorage.removeItem('.drawio-terms');
+            }
+            else if (confirmed && ui != null)
+            {
+                var stored = localStorage.getItem('.drawio-config');
+                var config = (stored != null) ? JSON.parse(stored) : null;
+
+                // A stored value that is not an object of settings starts new
+                if (config == null || typeof config !== 'object' || Array.isArray(config))
+                {
+                    config = {};
+                }
+
+                config.ui = ui;
+                delete config.modernNotice;
+                delete config.fusionOffer;
+                localStorage.setItem('.drawio-config', JSON.stringify(config));
+            }
+
+            delete urlParams['fusionReset'];
+
+            if (window.history != null && typeof window.history.replaceState === 'function')
+            {
+                var search = query.filter(function(param)
+                {
+                    return param.length > 0 && param.substring(0, 12) != 'fusionReset=';
+                }).join('&');
+
+                window.history.replaceState(window.history.state, '', window.location.pathname +
+                    ((search.length > 0) ? '?' + search : '') + window.location.hash);
+            }
+        }
+    }
+    catch (e)
+    {
+        // ignored
+    }
+})();
+
+// The build of the theme Fusion of the files of this tree that are not
+// js/*.min.js (Editor.fusionThemeBuild of FusionTheme.js): none in the public
+// tree, which has no stylesheet of the theme (github-deploy.xml writes none
+// here as in FusionTheme.js and app.min.js), else a placeholder. The release
+// of the desktop app copies only js/*.min.js of drawio-dev over the public
+// tree, so its app.min.js ships the scripts of the theme while this file and
+// styles/ are public: the desktop app is offered the theme only where this
+// is not none (Editor.isFusionThemeDesktop), so that it does not start or
+// offer a theme whose stylesheet it does not have.
+var mxFusionThemeBuild = 'none';
+
+// The stylesheet of the theme Fusion is not preloaded here: Safari answered
+// its URL after a reload with the copy that the page before had preloaded,
+// without asking the server, so a page ran the scripts of a new deploy with
+// the stylesheet of the last one (WebKit, 11 December 2026). SimpleUi.loadCss
+// of FusionTheme.js loads it at the start of a session of the theme, next to
+// js/fusion.min.js, with the version of app.min.js in its URL
+// (SimpleUi.getCssUrl), which is not known here, and checks its release
+// (SimpleUi.isCssVersion).
 
 var mxScriptsLoaded = false, mxWinLoaded = false;
 

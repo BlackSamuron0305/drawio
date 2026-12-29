@@ -1668,11 +1668,15 @@ mxGraph.prototype.init = function(container)
 	// Updates the size of the container for the current graph
 	this.sizeDidChange();
 	
-	// Hides tooltips and resets tooltip timer if mouse leaves container
+	// Hides tooltips and resets tooltip timer if mouse leaves container,
+	// except if it moves onto the tooltip or onto a node inside of it (eg.
+	// a link). Markup of the tooltip that is placed outside of its box (eg.
+	// with position:fixed) does not keep it.
 	mxEvent.addListener(container, 'mouseleave', mxUtils.bind(this, function(evt)
 	{
 		if (this.tooltipHandler != null && this.tooltipHandler.div != null &&
-			this.tooltipHandler.div != evt.relatedTarget)
+			(!mxUtils.isAncestorNode(this.tooltipHandler.div, evt.relatedTarget) ||
+			!this.tooltipHandler.isInTooltip(mxEvent.getClientX(evt), mxEvent.getClientY(evt))))
 		{
 			this.tooltipHandler.hide();
 		}
@@ -3467,16 +3471,50 @@ mxGraph.prototype.getCellStyle = function(cell, resolve)
 };
 
 /**
+ * Variable: maxColorDepth
+ *
+ * Maximum depth of the functions and blocks in the colors of cell styles.
+ * Browsers stop responding when they compute deeply nested CSS values (Chrome
+ * at about 20,000 levels), so deeper colors are removed from the style (see
+ * <postProcessCellStyle>). Default is 100.
+ */
+mxGraph.prototype.maxColorDepth = 100;
+
+/**
+ * Variable: colorStyleKeyRegex
+ *
+ * Matches the keys of cell styles whose values are colors, which end in color,
+ * background, border, fill, stroke or gradient, also with a number, eg.
+ * fillColor, fillColor2, imageBackground, imageBorder, checkedFill,
+ * fieldStroke or barGradient.
+ */
+mxGraph.prototype.colorStyleKeyRegex = /(color|background|border|fill|stroke|gradient)\d*$/i;
+
+/**
  * Function: postProcessCellStyle
  * 
  * Tries to resolve the value for the image style in the image bundles and
  * turns short data URIs as defined in mxImageBundle to data URIs as
- * defined in RFC 2397 of the IETF.
+ * defined in RFC 2397 of the IETF. Removes colors that are nested deeper
+ * than <maxColorDepth>.
  */
 mxGraph.prototype.postProcessCellStyle = function(cell, style)
 {
 	if (style != null)
 	{
+		for (var name in style)
+		{
+			var value = style[name];
+
+			// Values up to the maximum length cannot be nested deeper
+			if (typeof value === 'string' && value.length > this.maxColorDepth &&
+				this.colorStyleKeyRegex.test(name) &&
+				mxUtils.isNestedDeeper(value, this.maxColorDepth))
+			{
+				delete style[name];
+			}
+		}
+
 		var key = style[mxConstants.STYLE_IMAGE];
 		var image = this.getImageFromBundles(key);
 
@@ -4047,37 +4085,63 @@ mxGraph.prototype.cellsOrdered = function(cells, back, increment)
 		this.model.beginUpdate();
 		try
 		{
-			for (var i = 0; i < cells.length; i++)
-			{
-				var parent = this.model.getParent(cells[i]);
+			// Cells move to the back in the given order and to the front in
+			// reverse order, so that a cell never passes a cell of the same
+			// parent that moved before it. The bound of a parent is the index
+			// next to the last of these cells. Without it, Bring Forward on
+			// two adjacent cells swapped them twice and Send Backward on the
+			// two cells at the back swapped them. Moving by one needs the
+			// cells of a parent in the order of their indices, as callers may
+			// pass them in any order (eg. the order of the selection). To Back
+			// and To Front keep the given order, which is the order after the
+			// change.
+			var bounds = new mxDictionary();
+			var seen = new mxDictionary();
+			var ordered = (increment && cells.length > 1) ?
+				mxUtils.sortCells(cells.slice(), true) : cells;
 
-				if (back)
+			for (var j = 0; j < ordered.length; j++)
+			{
+				var cell = ordered[(back) ? j : ordered.length - 1 - j];
+				var parent = this.model.getParent(cell);
+
+				// A cell given twice moves once, as the bound would move it
+				// back from the front or the back the second time
+				if (parent != null && !seen.get(cell))
 				{
-					if (increment)
+					seen.put(cell, true);
+					var index = parent.getIndex(cell);
+					var bound = bounds.get(parent);
+					var newIndex = index;
+
+					if (back)
 					{
-						this.model.add(parent, cells[i], Math.max(0, parent.getIndex(cells[i]) - 1));
+						bound = (bound != null) ? bound : 0;
+						newIndex = (increment) ? Math.min(index,
+							Math.max(bound, index - 1)) : bound;
+						bounds.put(parent, newIndex + 1);
 					}
 					else
 					{
-						this.model.add(parent, cells[i], i);
+						bound = (bound != null) ? bound :
+							this.model.getChildCount(parent) - 1;
+						newIndex = (increment) ? Math.max(index,
+							Math.min(bound, index + 1)) : bound;
+						bounds.put(parent, newIndex - 1);
 					}
-				}
-				else
-				{
-					if (increment)
+
+					// A cell that is already there adds no change to the edit,
+					// which would be an undo step that changes nothing
+					newIndex = Math.max(0, Math.min(newIndex,
+						this.model.getChildCount(parent) - 1));
+
+					if (newIndex != index)
 					{
-						this.model.add(parent, cells[i], Math.min(
-							this.model.getChildCount(parent) - 1,
-							parent.getIndex(cells[i]) + 1));
-					}
-					else
-					{
-						this.model.add(parent, cells[i],
-							this.model.getChildCount(parent) - 1);
+						this.model.add(parent, cell, newIndex);
 					}
 				}
 			}
-			
+
 			this.fireEvent(new mxEventObject(mxEvent.CELLS_ORDERED,
 				'back', back, 'cells', cells, 'increment', increment));
 		}
@@ -7516,12 +7580,16 @@ mxGraph.prototype.getConnectionPoint = function(vertex, constraint, round)
 		// General shape rotation
 		var r2 = vertex.style[mxConstants.STYLE_ROTATION] || 0;
 		
-		if (r2 != 0 && point != null)
+		// A rotation that is not a finite angle (eg. abc or Infinity of a
+		// crafted file, drawn without a turn) counts as none (see
+		// mxGraphView.getFloatingTerminalPoint)
+		var rad = mxUtils.toRadians(r2);
+
+		if (r2 != 0 && point != null && isFinite(rad))
 		{
-	        var rad = mxUtils.toRadians(r2);
 	        var cos = Math.cos(rad);
 	        var sin = Math.sin(rad);
-			
+
 	        point = mxUtils.getRotatedPoint(point, cos, sin, cx);
 		}
 	}

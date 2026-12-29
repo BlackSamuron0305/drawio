@@ -147,7 +147,7 @@
 			this.addEntry('accordion', function()
 			{
 				var cell = new mxCell('', new mxGeometry(0, 0, 100, 220),
-			    	'swimlane;strokeColor=#666666;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#008CFF;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fontSize=17;');
+			    	'swimlane;swimlaneCorners=1;strokeColor=#666666;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#008CFF;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fontSize=17;');
 				cell.vertex = true;
 				var field1 = new mxCell('Group 1', new mxGeometry(0, 0, 100, 26),
 					'text;spacing=0;strokeColor=inherit;align=center;verticalAlign=middle;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;fillColor=inherit;fontColor=#666666;fontStyle=1;fontSize=17;');
@@ -263,9 +263,9 @@
 			}),				
 				
 			this.addDataEntry(dt + 'dialog box', 250, 140, 'Dialog Box',
-				'7ZZNj5swEIZ/jY+LwA7Z7bFL2j20VStlpZ5dGMBag5FxEtJf3wE7CeGjok0rraoSRbLHnvF4ntcGwqKiedK8yj+pBCRh7wiLtFLGtoomAikJ9UVC2IZQ6uOf0Pczo0E36ldcQ2mWOFDrsOdyB9ayVQWgJYGU76QhdE0oC3zCHhPBpcp6BgON8ax/bY7S+ddGqxf4KhKToyHAeXXOE3XATheF1zkkrsOlyEpsx5gtaDTkppAXr6oNWTRZWx2vUPHLrvJiVRouStC1pzXEuMlHvRXfwUW0q0dKKt2lw9bdgyMpOs7ZXYDgHvt70EbEXL51uRlVofWQCwPbisftvAMm1HoKKXsR0+5pc8BposyeW8cNo2hxRcbI0MyC6kyO0hMgBaOPOOXgKtnCCi1MPweR5Se3lTPy2hqys++FOzYc+mkZsJEMNo62/ywMon1dlIfM5tjOq+GUk4TUXJB97HqbhwHcUpXQZgA1rtnf85QqFrGmv8eaOZsGyY3Yw1X8W/ivRvzHxB0pdBRVDVPV9f2HuDsBXaX4N3nmNS5mTwOLKsamK3btcHRXnhfafr+eE+Wkv1pOt/4XJTCt8+J3NLxa/i4YnEiVpjWYEY/zNhYhCkeIIl7G+MZ4vUfzZ9fuSDzxqv0tuGqdgG45Z81JJwNywUg2b6ZkE/4Z2awGsmHsL8hmPZLN5w//JXODZO7/Nclg9/K9aaf3P0d/AA=='),
+				'7ZZdb5swFIZ/DZdFYIe0u1xJ14ttWqVU2rUHB7BqMDJOQvbrdwxOIHxItNmkaipRJPzic3w4z2vAoWFePypWZt9lDMKhDw4NlZS6PcvrEIRwiMdjh24cQjz8O+TLzFW/ueqVTEGhlwSQNmDPxA5aZStzQCWGhO2EdsjaIdT3HHofcyZk2hM01Npt4yt9FDa+0kq+wE8e6wwFH+dVGYvlAQdNFlZlENsBEzwt8DzCakGhkOlcdFGlSZnXqemOm8voZVe6kSw04wWoylUKIrzJe7Xlv8FmbFcPpZCqKYeumwOvJBg4p9sE/i2O96A0j5j4bGvTskT1kHEN25JFZt4BCzKRXIhexqQ5TA04jRfpswncUIKKbTJmhnoWVCNZSo+AFLQ64pSD7aSBFbQwvQx4mp3CVlZkVSuk59iOO55Y9NM2oCMbbCxt75lrRPu+KA+ZzbGdd8OpJgGJ7pB9a0abuwHcQhZgKoAK1+zf85QrFrEmb2NNraZAMM33cJH/Gv6rEf8xcUsKA3lZmX6UoDiuZJCe1KdOGjff8+6iZoM0jWS/xBnnuNc9iyxqKJ1u6GXA0T4R3aAd99s90W3y2m7b9Z8kx7LOi9+Q4GL5G3+wYWWSVKBHuM63sYhgMCIYsiLCF8r73bnr1+zcaGV+C57E1kDXbMP65JMBOX9km09Ttgn+jm1WA9tQ+g9ssx7Z5sfXD8tcYZnb/80yOOw+R9vp/a/VPw=='),
 			this.addDataEntry(dt + 'dialog box', 250, 160, 'Dialog Box',
-				'zVbBbqMwEP0aH4vALmmv22S3h92qlVJpz14YwKrByHYS0q/fAUyAAFW62UOJInkenvH4vWcLwtZ59ah5mT2pGCRh3wlba6VsO8qrNUhJqC9iwjaEUh//hP5YeBs0b/2SayjsJQm0TdhzuYMW2aocEIkh4TtpCV0RygKfsIccjOEpDBALlfXaAsYepStgrFZv8FvENkMgwHkm47E6YFAnxdxkELuAS5EWOI6wXdAIZDaXfVZZl8yrtKbHy1X0tiu9SBWWiwK08bSGCHf5oLfiHVzFdvW1kko37bBV8+CbBBOXcFcguMN4D9qKiMtvrjerSkQPmbCwLXlUzztgQ3WmkHJQMWmeugecJor0tU7cMIqIYxkrQ7WoVAM5mR4BZbD6iFMOjslarbBV089ApFmXtnIgNy2QnnJ74XHgtJ/3AZv44KmT238VFrX9WjKfi7Yk7rIdup4kJLbX7FcTbe4/UFeDwYWHG5/zxkWK039TnDlMg+RW7GFU/xoX3E5cMJXdyYWJojQwR7Hv30c9U/yPPIk2YLRQBYyNcBFjbJ6xccLR3Xxe2MZDPmfopJ+l063/ogS2dVr8hoaj5W+Cs3OpksSAnehx2sZFEoUTiZ5/fuGz+dHFOzFOdFv/Zozzmcv3moNXnRnnOCowsFEw66Pw//iou887HzF2vY8w7D8q2unDb46/')
+				'zZbBjpswEIafxsdFYC/pXpuk3UO76kpZqWcXBrDWYGQ7CenTdwATIECVND0sUST7xzMe5vuNIGyTV8+al9mLikES9oWwjVbKtqO82oCUhPoiJmxLKPXxT+jXhbtBc9cvuYbCXhNA24ADl3tolZ3KAZUYEr6XltAVoSzwCVvnYAxPYaBYqKzXJjD2JF0CY7V6h58ithkKAa4zGY/VESd1UMxNBrGbcCnSAscRlgsahczmso8q65R5ldbt8XIVve9LL1KF5aIAbTytIcKnXOud+A0uY7v7Rkmlm3LYqrnwToKBS7pLEHzC+QG0FRGXn11tVpWoHjNhYVfyqF53xILqSCHlIGPSXHUNuEwU6VsduGUUFddlzAzVIqlGcpieATFYfcIlR9fJmlbY0vQzEGnWha2cyE0rpOfYHjwOHPt5H7CJD1463P6bsMj2Y2G+hLYEd9kOXU0SEtsz+97Mtk9/oavB4MbDB5/zxlXE6b8RZ07TILkVBxjlv8cFjxMXTLE7XBgoSoOjdQla4E4110597aUpAd9/ivpG8l/yzHTQ8EIVMPbJVQ1l8w0dB5zci9EL2/mw3TPdprd22+3/qgSWdd78gYaj7R+Ci2OrksSAneA6P8ZVBMMJwR/fPvDRXd1ydKPH+jdjnFvezfecy+rCOKdRgoGNglkfhf/HR93rvvMRY/f7CKf9N0e7fPhJ8gc=')
 		];
 	
 		this.addPalette('mockupContainers', 'Mockup Containers', false, mxUtils.bind(this, function(content)
@@ -301,7 +301,7 @@
 			this.addEntry('checkboxes', function()
 			{
 				var cell = new mxCell('', new mxGeometry(0, 0, 150, 120),
-			    	'swimlane;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#666666;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;');
+			    	'swimlane;swimlaneCorners=1;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#666666;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;');
 				cell.vertex = true;
 				var field1 = new mxCell('Option 1', new mxGeometry(0, 0, 150, 30),
 					'text;strokeColor=none;align=left;verticalAlign=middle;spacingLeft=27;spacingRight=10;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;fillColor=none;fontColor=inherit;fontSize=17;');
@@ -343,19 +343,19 @@
 				return sb.createVertexTemplateFromCells([cell], cell.geometry.width, cell.geometry.height, 'Checkboxes');
 			}),
 		    
-			this.createVertexTemplateEntry('shape=ellipse;fillColor=#eeeeee;strokeColor=#999999;gradientColor=#cccccc;html=1;align=left;spacingLeft=4;fontSize=17;fontColor=#666666;labelPosition=right;shadow=0;', 15, 15, 
+			this.createVertexTemplateEntry('shape=ellipse;perimeter=ellipsePerimeter;fillColor=#eeeeee;strokeColor=#999999;gradientColor=#cccccc;html=1;align=left;spacingLeft=4;fontSize=17;fontColor=#666666;labelPosition=right;shadow=0;', 15, 15, 
 					'Setting 1', 'Radiobutton', null, null, this.getTagsForStencil(gn, 'radiobutton radio button', dt).join(' ')),
 
 			this.addEntry('radiobutton radio button group', function()
 			{
 				var cell = new mxCell('', new mxGeometry(0, 0, 150, 120),
-			    	'swimlane;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#666666;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;');
+			    	'swimlane;swimlaneCorners=1;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#666666;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=0;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;');
 				cell.vertex = true;
 				var field1 = new mxCell('Setting 1', new mxGeometry(0, 0, 150, 30),
 					'text;strokeColor=none;align=left;verticalAlign=middle;spacingLeft=27;spacingRight=10;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;fillColor=none;fontColor=inherit;fontSize=17;');
 				field1.vertex = true;
 				cell.insert(field1);
-			   	var marker1 = new mxCell('', new mxGeometry(0, 0.5, 15, 15), 'shape=ellipse;resizable=0;fillColor=#EEEEEE;strokeColor=#999999;gradientColor=#cccccc;html=1;');
+			   	var marker1 = new mxCell('', new mxGeometry(0, 0.5, 15, 15), 'shape=ellipse;perimeter=ellipsePerimeter;resizable=0;fillColor=#EEEEEE;strokeColor=#999999;gradientColor=#cccccc;html=1;');
 			   	marker1.geometry.relative = true;
 			   	marker1.geometry.offset = new mxPoint(8, -7.5);
 			   	marker1.vertex = true;
@@ -364,7 +364,7 @@
 					'text;strokeColor=none;align=left;verticalAlign=middle;spacingLeft=27;spacingRight=10;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;rSize=5;fillColor=none;fontColor=inherit;fontSize=17;');
 				field2.vertex = true;
 				cell.insert(field2);
-			   	var marker2 = new mxCell('', new mxGeometry(0, 0.5, 15, 15), 'shape=ellipse;resizable=0;fillColor=#EEEEEE;strokeColor=#999999;gradientColor=#cccccc;html=1;');
+			   	var marker2 = new mxCell('', new mxGeometry(0, 0.5, 15, 15), 'shape=ellipse;perimeter=ellipsePerimeter;resizable=0;fillColor=#EEEEEE;strokeColor=#999999;gradientColor=#cccccc;html=1;');
 			   	marker2.geometry.relative = true;
 			   	marker2.geometry.offset = new mxPoint(8, -7.5);
 			   	marker2.vertex = true;
@@ -373,12 +373,12 @@
 					'text;strokeColor=none;align=left;verticalAlign=middle;spacingLeft=27;spacingRight=10;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;rSize=5;fillColor=none;fontColor=#008CFF;fontSize=17;');
 				field3.vertex = true;
 				cell.insert(field3);
-			   	var marker3 = new mxCell('', new mxGeometry(0, 0.5, 15, 15), 'shape=ellipse;resizable=0;fillColor=#AAAAAA;gradientColor=#666666;strokeColor=#444444;html=1;');
+			   	var marker3 = new mxCell('', new mxGeometry(0, 0.5, 15, 15), 'shape=ellipse;perimeter=ellipsePerimeter;resizable=0;fillColor=#AAAAAA;gradientColor=#666666;strokeColor=#444444;html=1;');
 			   	marker3.geometry.relative = true;
 			   	marker3.geometry.offset = new mxPoint(8, -7.5);
 			   	marker3.vertex = true;
 			   	field3.insert(marker3);
-			   	var marker3a = new mxCell('', new mxGeometry(0.2, 0.2, 9, 9), 'shape=ellipse;resizable=0;fillColor=#444444;strokeColor=none;html=1;');
+			   	var marker3a = new mxCell('', new mxGeometry(0.2, 0.2, 9, 9), 'shape=ellipse;perimeter=ellipsePerimeter;resizable=0;fillColor=#444444;strokeColor=none;html=1;');
 			   	marker3a.geometry.relative = true;
 			   	marker3a.vertex = true;
 			   	marker3.insert(marker3a);
@@ -386,7 +386,7 @@
 					'text;strokeColor=none;align=left;verticalAlign=middle;spacingLeft=27;spacingRight=10;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;fillColor=none;fontColor=inherit;fontSize=17;');
 				field4.vertex = true;
 				cell.insert(field4);
-			   	var marker4 = new mxCell('', new mxGeometry(0, 0.5, 15, 15), 'shape=ellipse;resizable=0;fillColor=#EEEEEE;strokeColor=#999999;gradientColor=#cccccc;html=1;');
+			   	var marker4 = new mxCell('', new mxGeometry(0, 0.5, 15, 15), 'shape=ellipse;perimeter=ellipsePerimeter;resizable=0;fillColor=#EEEEEE;strokeColor=#999999;gradientColor=#cccccc;html=1;');
 			   	marker4.geometry.relative = true;
 			   	marker4.geometry.offset = new mxPoint(8, -7.5);
 			   	marker4.vertex = true;
@@ -449,7 +449,7 @@
 			this.addEntry('list box', function()
 			{
 				var cell = new mxCell('Title', new mxGeometry(0, 0, 150, 120),
-			    	'swimlane;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#008CFF;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fontSize=17;');
+			    	'swimlane;swimlaneCorners=1;strokeColor=#999999;swimlaneFillColor=#FFFFFF;fillColor=#ffffff;fontColor=#008CFF;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;whiteSpace=wrap;html=1;fontSize=17;');
 				cell.vertex = true;
 				var field1 = new mxCell('Item 1', new mxGeometry(0, 0, 150, 20),
 					'text;spacing=0;strokeColor=none;align=left;verticalAlign=middle;spacingLeft=7;spacingRight=10;overflow=hidden;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;rotatable=0;whiteSpace=wrap;html=1;fillColor=none;fontColor=#666666;fontSize=17;');
@@ -547,7 +547,7 @@
 			this.createVertexTemplateEntry(s + 'graphics.bubbleChart;' + skclN + 'strokeColor2=none;strokeColor3=#666666;fillColor2=#008cff;fillColor3=#dddddd;',
 										400, 200, '', 'Bubble Chart', null, null, this.getTagsForStencil(gn, 'bubbleChart', dt + 'bubble chart').join(' ')),
 			this.addDataEntry(dt + 'gauge;', 100, 100, 'Gauge',
-				'zZXdT8IwEMD/mr6S0jqVRxnKiya8GJ/LemwN3bp0BcZ/760tXwKRGEGbLblv7n49MsLTsh1bURdvRoIm/Jnw1BrjglS2KWhNGFWS8BFhjOJL2MsZb997aS0sVO6SBBYSlkIvIFiCoXFrHQ1LsE5lQr+KKeiJaZRTpkLX1DhnSsKHTSGkWaGFoiJFU4CMitAq70Iz7AYsGgpX4oijPoqbsk8xxpm6q+WsmcOHkq6IcVi97jop27yj1CtNNl/UPa+orOnlYpGjfzhTWqdGG+u75jN/thX3PAN/0OMzcSA0s6SLxG5CYBMip1MpsQZLUZYSYCMPBlnma/sKnkvISLuHDysAqfd/ktLHkBBp4+jQnr0xb4rXNQZTgrNrDFlFKF0EDbdKC1B54b4YRWiG5dvc3QKgEHfg9D7wo31IJ+8kwcYTkoyOduPkdf1gGb67ZFFlRQdzODOV2wN778+lYNlpsDEBJ/QZ66hGmnvYkxPU2S9AvzuCTv+e9KaIhpm7Mnh6AP4huRn45Aj89k/0H9DbMO012fNbsUd191XzvoOP3ic='),
+				'zZXdT8IwEMD/mr6S2jqVRzfUF014MT6X9bY1dOvSFR3/vdcPEAUjMaI2W3LfXH93ZIQX7XhnRd88GAma8BvCC2uMi1I7FqA1YVRJwmeEMYovYbefeM+Cl/bCQueOSWAx4VnoFURLNAxurZPhGaxTpdD3YgF6bgbllOnQtTDOmZbwfGiENC9ooahIMTQgkyK0qn1oid2ARUPjWrzi7AzFTdnrFONM72s5a5bwpKRrUhxW730n7Vh7SpPWlMtVPwmKKodJLVY1+vNKaV0YbWzomlfhbCvueKbhoCdk4oXQzDIfid3EwCFGLhZSYg1WoCwlwEaeTssy1A4VApeYUfiH5x2A1Ls/SelVTBBDD6UfTKVGTylP+JEFjJ+OMJjS/O7AtODsGkNeEiUfQeOYaQOqbtwHo4jdsXqb+7YRKKSlOLwgfG9BivkjybDxjGSzvWU5OL9vbMdXUxdd2Xi6eWU6t0P6IpxjwbLDYFMC3jBkrJOaaO5gzw5QZz8A/XwPOv170psiGip3YvD0HfjL7NfAZ3vgt3+i/4Dextuekj3/Lfaovn3mgu/dV/AV'),
 
 			this.createVertexTemplateEntry(s + 'graphics.plotChart;' + mxConstants.STYLE_STROKECOLOR + '=none;strokeColor2=#aaaaaa;strokeColor3=#666666;fillColor2=#99aaff,#0022ff,#008cff;',
 										400, 200, '', 'Plot Chart', null, null, this.getTagsForStencil(gn, 'plotChart', dt + 'plot chart').join(' ')),
@@ -823,7 +823,7 @@
 			}),				
 				
 			this.addDataEntry(dt + 'status bar', 500, 30, 'Status Bar',
-				'7VddT8IwFP01e4R0rUN4FZUXfcLE57pd1sZuXdoi4K/3risCDnRESIhxyZLe093d23NO9xGxcbGcGF6JR52BithdxMZGa9eMiuUYlIookVnEbiNKCZ4RvT8wG/tZUnEDpeuSQJuEN67m0CANYN1KBcA6o1/hWWZOIBBH7MYKnukFBgSDjFsBWQi4knmJ4xTLg0FAuEJtsqr6lsUyr5fbL3T6Oq/6hbRp3xhIsd8bM5XvEO7V1B1rpY1vhI38gTMzqdQWPvMH4mEtYBwsD/LhoUDGBHQBzqzwkkVYH84mpOGMCJC5CGksYNw2cf6ZumEXB4Hg/WSzFtlTx93cIoYdu4tgPmkxX+oSatJ16cI1cRLiDuJkGYAXZ92gglldz1Y8lWX+4CNfdSGkgynCdYkFNtpVUbpf0ZCQNAmrnWhL7XiUtNWmJ1D7qqX2kxeZXMYW+3NCU/Kj1Ps29imkTg5Jzf6lPofULCY/SR2faVcPLuOFyctU1HKcgs2r0e7GWVP3G5quO9AUloeJsrLwxWbBoa2PAEKGqfeeASvf+Ytafy5sEdeJk8G3nPTorsN6a8dteYye6Wky/IMWG5zeYqPuFlPySDN1WvLwKAe1n1H7/BMf7x8MN/8Lfm7nd+ID'),
+				'7VfLbqswEP0alo2MXdJk2/SxaaVKqXTXLkywVYOR7TRJv/4OxjRBJC1RE6mqioTkOWaY8TnHPCI2K9b3hlfiUWegInYbsZnR2jWjYj0DpSJKZBaxm4hSgmdE7w7Mxn6WVNxA6YYk0CbhjaslNEgDWLdRAbDO6Ff4JzMnEIgjdm0Fz/QKA4JBxq2ALARcybzEcYrlwSAgXKG2WVV9y2Kd18sdFTp9XVajQtp0ZAyk2O+1mct3CPdq6s600sY3wqb+wJmFVGoHX/gD8bAWMA7WB/nwUCDjHnQBzmzwklVYH84mpOGMCJC5CGksYNw2cf6RumUXB4Hg/WSzHtlzx93SIoYdux/BfNJjvtQl1KTr0oVr4iTEA8TJMgAvTtuggkVdz1Y8lWX+4CNfdSWkgznCdYkVNjpUUbpf0ZCQNAmbTrSjdjxN+mrTE6h92VP72YtM6J/Q5xCaki+l3rexTyF1ckhq9if1OaRmMflK6vhMu3r8M16YvExFLccp2LycdjdOS913aLoaQFNYHibKytZ2rMBIrFTz0KJPW6jjwmDg3jcCIZPUW9OAle/8RbVfEzu8DqJs/CllF7RrwIvWkDsWpGd62Ex+oQPHp3fgdLgDlTzSTIOWPDnKQckg/8TH+wfD7e+En+v8bfwH'),
 
 			this.createVertexTemplateEntry(s3 + 'misc.pin;fillColor2=#00dd00;fillColor3=#004400;strokeColor=#006600;fillColor4=#ffffff;strokeColor2=#666666;',
 										10, 25, '', 'Pin', null, null, this.getTagsForStencil(gn, 'pin', dt).join(' ')),
