@@ -1,6 +1,6 @@
 # Self-hosted draw.io: serves the prebuilt web app in src/main/webapp with nginx.
 # Build from the repository root: docker build -f deploy/Dockerfile .
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY src/main/webapp /usr/share/nginx/html
 # Java servlet metadata is not used by the static app and should not be served.
